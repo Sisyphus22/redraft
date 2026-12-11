@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: one-screen writing desk. Tool tabs on top, your text on the left, the result on the right; stacks on phones. */
+:root{
+  --bg:#eef0f4;
+  --panel:#ffffff;
+  --line:#d7dbe3;
+  --text:#1c2230;
+  --muted:#5f6878;
+  --accent:#2f47c9;
+  --accent-soft:#e6eafb;
+  --on-accent:#ffffff;
+  --mark:#fff0a3;
+  --mark-ink:#3a3000;
+  --ok:#2c7a4b;
+  --warn:#b4471d;
+  --font-ui:"Figtree",system-ui,"Segoe UI",sans-serif;
+  --font-text:"Source Serif 4",Georgia,serif;
+  --font-display:"Fraunces",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151c; --panel:#1a1f29; --line:#2f3747; --text:#e4e7ee; --muted:#9aa3b4;
+    --accent:#8ea0ff; --accent-soft:#252d4d; --on-accent:#0f1530;
+    --mark:#5a4a00; --mark-ink:#fff3c2; --ok:#6fd39a; --warn:#ff9a70;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151c; --panel:#1a1f29; --line:#2f3747; --text:#e4e7ee; --muted:#9aa3b4;
+  --accent:#8ea0ff; --accent-soft:#252d4d; --on-accent:#0f1530;
+  --mark:#5a4a00; --mark-ink:#fff3c2; --ok:#6fd39a; --warn:#ff9a70;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--font-ui);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#app{min-height:100%;display:grid;grid-template-rows:auto auto 1fr;gap:12px;padding:14px max(16px,3vw) 18px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{margin:0;font:600 24px/1 var(--font-display);letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:13px}
+.prefs{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:120px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left}
+nav button b{font-weight:600}
+nav button small{color:var(--muted);font-size:12px}
+nav button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
+nav button:hover{border-color:var(--accent)}
+
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+@media (max-width:760px){.desk{grid-template-columns:1fr}}
+.pane{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:420px;overflow:hidden}
+.pane-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pane-head h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.opts label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+textarea#in{flex:1;width:100%;border:0;resize:none;padding:16px 18px;background:transparent;font:17px/1.6 var(--font-text);min-height:300px}
+textarea#in:focus-visible{outline:none}
+.issues,.cite,.summary,.meter{white-space:normal}
+.out{flex:1;padding:16px 18px;font:17px/1.6 var(--font-text);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.out.placeholder{color:var(--muted)}
+.out mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1px}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pane-foot .count{font-variant-numeric:tabular-nums}
+.pane-foot .spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 12px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:7px 18px}
+.btn:disabled{opacity:.5;cursor:default}
+.tag{display:inline-block;font:600 11px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);vertical-align:middle}
+.notice{margin:0;padding:8px 14px;font-size:13px;border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.notice.err{color:var(--warn)}
+
+/* grammar + citation results */
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-family:var(--font-ui);font-size:13px;white-space:normal}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.chip.ok{color:var(--ok);border-color:currentColor}
+.issues{display:flex;flex-direction:column;gap:8px;margin-top:16px;font:14px/1.45 var(--font-ui);white-space:normal}
+.issue{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:8px 10px}
+.issue[data-type="spelling"]{border-left-color:var(--warn)}
+.issue[data-type="punctuation"]{border-left-color:#a37a00}
+.issue[data-type="clarity"],.issue[data-type="style"]{border-left-color:var(--ok)}
+.issue .fix{font-family:var(--font-text);font-size:15px}
+.issue del{color:var(--warn)}
+.issue ins{text-decoration:none;font-weight:600}
+.issue p{margin:4px 0 0;color:var(--muted)}
+.cite{display:flex;flex-direction:column;gap:14px;white-space:normal}
+.cite section{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cite h3{margin:0 0 6px;font:600 12px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.cite h3 .btn{margin-left:auto;font-size:12px;padding:3px 9px;text-transform:none;letter-spacing:0}
+.cite .ref{padding-left:2em;text-indent:-2em}
+.cite .missing{color:var(--warn);font:13px/1.4 var(--font-ui)}
+.views{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.views button{border:0;background:var(--panel);padding:6px 16px;font-weight:600}
+.views button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.out .pic{display:block;max-width:100%;margin:0 auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+
+/* Flow: projects | document | assistant */
+.flow{display:grid;grid-template-columns:240px minmax(0,1fr) 320px;gap:12px;min-height:0}
+@media (max-width:1050px){.flow{grid-template-columns:1fr}}
+.fl-side{display:flex;flex-direction:column;gap:10px}
+.fl-side h3,.smart h3{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.smart{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.smart label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.smart textarea,#fl-ask{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 8px;resize:vertical}
+.fl-list{display:flex;flex-direction:column;gap:4px}
+.fl-list button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 10px;overflow:hidden}
+.fl-list button b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-list button small{color:var(--muted);font-size:12px}
+.fl-list button[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fl-note{margin:0;font-size:12px;color:var(--muted)}
+#fl-title{flex:1;border:0;background:transparent;font:600 20px/1.2 var(--font-display);padding:2px 0;min-width:0}
+#fl-title:focus-visible{outline:none}
+#fl-body{flex:1;width:100%;border:0;resize:none;padding:18px 22px;background:transparent;font:17px/1.65 var(--font-text);min-height:420px}
+#fl-body:focus-visible{outline:none}
+.fl-doc{min-height:520px}
+.fl-ai-in{display:flex;flex-direction:column;gap:8px;padding:12px 14px;overflow:auto}
+.fl-acts{display:flex;flex-wrap:wrap;gap:6px}
+.fl-acts .btn{font-size:13px;padding:5px 10px}
+.fl-out{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:15px/1.55 var(--font-text);white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;max-height:46vh;overflow:auto}
+.fl-out.placeholder{color:var(--muted);font-family:var(--font-ui);font-size:13px}
+.src{display:flex;flex-direction:column;border-top:1px dashed var(--line)}
+.src label{padding:10px 18px 0;font-size:13px;font-weight:600;color:var(--muted)}
+.src label small{display:block;font-weight:400}
+.src textarea{border:0;resize:vertical;min-height:150px;padding:8px 18px 14px;background:transparent;font:15px/1.5 var(--font-text)}
+.src textarea:focus-visible{outline:none}
+.meter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:13px/1.3 var(--font-ui);white-space:normal}
+.meter .bar{flex:1;max-width:220px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--warn)}
+.meter b{font-size:20px;font-variant-numeric:tabular-nums}
+.issue[data-type="copied"]{border-left-color:var(--warn)}
+.issue[data-type="close paraphrase"]{border-left-color:#a37a00}
+.issue[data-type="needs citation"]{border-left-color:var(--accent)}
+.issue q{font-family:var(--font-text);font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><h1>Redraft</h1><span>your own writing desk</span></div>
+    <div class="views" role="group" aria-label="Section">
+      <button id="v-tools" aria-pressed="true">Tools</button>
+      <button id="v-flow" aria-pressed="false">Flow</button>
+    </div>
+    <div class="prefs">
+      <label for="variety">Spelling</label>
+      <select id="variety">
+        <option value="Australian English">Australian English</option>
+        <option value="British English">British English</option>
+        <option value="American English">American English</option>
+      </select>
+    </div>
+  </header>
+
+  <nav aria-label="Tools" id="toolnav">
+    <button data-tool="paraphrase" aria-pressed="true"><b>Paraphrase</b><small>Reword in a new style</small></button>
+    <button data-tool="grammar" aria-pressed="false"><b>Grammar</b><small>Fix and explain errors</small></button>
+    <button data-tool="summarise" aria-pressed="false"><b>Summarise</b><small>Shorten readings</small></button>
+    <button data-tool="cite" aria-pressed="false"><b>Cite</b><small>Chicago, APA, Harvard</small></button>
+    <button data-tool="original" aria-pressed="false"><b>Plagiarism check</b><small>Against your sources</small></button>
+    <button data-tool="natural" aria-pressed="false"><b>Natural voice</b><small>Sound like a real person</small></button>
+    <button data-tool="aicheck" aria-pressed="false"><b>AI-style check</b><small>Spot robotic writing</small></button>
+    <button data-tool="translate" aria-pressed="false"><b>Translate</b><small>Into another language</small></button>
+    <button data-tool="image" aria-pressed="false"><b>Image maker</b><small>Illustrations and icons</small></button>
+  </nav>
+
+  <main class="desk" id="desk">
+    <section class="pane" aria-label="Your text">
+      <div class="pane-head">
+        <h2 id="in-label">Your text</h2>
+        <div class="opts" data-for="paraphrase">
+          <div class="seg" id="mode" role="group" aria-label="Paraphrase mode">
+            <button aria-pressed="true" data-v="Standard">Standard</button>
+            <button aria-pressed="false" data-v="Academic">Academic</button>
+            <button aria-pressed="false" data-v="Formal">Formal</button>
+            <button aria-pressed="false" data-v="Simple">Simple</button>
+            <button aria-pressed="false" data-v="Shorter">Shorter</button>
+            <button aria-pressed="false" data-v="Longer">Longer</button>
+            <button aria-pressed="false" data-v="Middle English">Middle Ages (1300s)</button>
+            <button aria-pressed="false" data-v="Victorian">Victorian</button>
+            <button aria-pressed="false" data-v="Aristocratic">Aristocratic</button>
+            <button aria-pressed="false" data-v="Gentlemanly">Gentlemanly</button>
+            <button aria-pressed="false" data-v="Witty">Witty</button>
+            <button aria-pressed="false" data-v="Sarcastic">Sarcastic</button>
+          </div>
+          <label for="xpost"><input type="checkbox" id="xpost"> X post (280 characters)</label>
+          <label for="strength">Changes
+            <select id="strength">
+              <option value="light">Light</option>
+              <option value="medium" selected>Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </label>
+        </div>
+        <div class="opts" data-for="summarise" hidden>
+          <label for="sumfmt">Format
+            <select id="sumfmt">
+              <option value="key points">Key points</option>
+              <option value="paragraph">Paragraph</option>
+              <option value="one sentence">One sentence</option>
+              <option value="study notes">Study notes</option>
+            </select>
+          </label>
+          <label for="sumlen">Length
+            <select id="sumlen">
+              <option value="short">Short</option>
+              <option value="medium" selected>Medium</option>
+              <option value="detailed">Detailed</option>
+            </select>
+          </label>
+        </div>
+        <div class="opts" data-for="cite" hidden>
+          <label for="citestyle">Style
+            <select id="citestyle">
+              <option value="Chicago Manual of Style 18th edition, notes and bibliography system" selected>Chicago notes (18th)</option>
+              <option value="Chicago Manual of Style 18th edition, author-date system">Chicago author-date (18th)</option>
+              <option value="APA 7th edition">APA 7th</option>
+              <option value="Harvard (Australian university style)">Harvard</option>
+              <option value="MLA 9th edition">MLA 9th</option>
+            </select>
+          </label>
+        </div>
+        <div class="opts" data-for="natural" hidden>
+          <label for="tone">Tone
+            <select id="tone">
+              <option value="relaxed, everyday">Everyday</option>
+              <option value="warm and friendly">Friendly</option>
+              <option value="clear and professional">Professional</option>
+              <option value="casual, like a chat with a friend">Casual</option>
+            </select>
+          </label>
+        </div>
+        <div class="opts" data-for="image" hidden>
+          <label for="imgstyle">Style
+            <select id="imgstyle">
+              <option value="flat illustration with soft, harmonious colours">Flat illustration</option>
+              <option value="simple icon, bold shapes, few colours">Icon</option>
+              <option value="clean line art, dark lines on a light background">Line art</option>
+              <option value="clear labelled diagram">Diagram</option>
+              <option value="poster with a large headline">Poster</option>
+            </select>
+          </label>
+          <label for="imgshape">Shape
+            <select id="imgshape">
+              <option value="800 600">Landscape</option>
+              <option value="600 600">Square</option>
+              <option value="600 800">Portrait</option>
+            </select>
+          </label>
+        </div>
+        <div class="opts" data-for="translate" hidden>
+          <label for="lang">Into
+            <select id="lang">
+              <option>English</option><option>Spanish</option><option>French</option><option>German</option>
+              <option>Italian</option><option>Portuguese</option><option>Chinese (Simplified)</option>
+              <option>Japanese</option><option>Korean</option><option>Vietnamese</option><option>Indonesian</option>
+              <option>Tagalog</option><option>Hindi</option><option>Arabic</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <textarea id="in" spellcheck="true" aria-labelledby="in-label"></textarea>
+      <div class="src" id="src-wrap" hidden>
+        <label for="src" id="src-label">Source text <small>paste the reading, article or notes you used (optional, but needed to catch copied phrases)</small></label>
+        <textarea id="src" spellcheck="false"></textarea>
+      </div>
+      <div class="pane-foot">
+        <span class="count" id="in-count"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="clear">Clear</button>
+        <button class="btn primary" id="run">Paraphrase</button>
+      </div>
+    </section>
+
+    <section class="pane" aria-label="Result" aria-live="polite">
+      <div class="pane-head"><h2>Result</h2><span id="out-tag"></span></div>
+      <p class="notice" id="notice" hidden></p>
+      <div class="out" id="out"></div>
+      <div class="pane-foot">
+        <span class="count" id="out-count"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="use" hidden>Use this text</button>
+        <button class="btn" id="save-png" hidden>Save PNG</button>
+        <button class="btn" id="copy">Copy</button>
+      </div>
+    </section>
+  </main>
+
+  <main class="flow" id="flow" hidden>
+    <aside class="fl-side">
+      <button class="btn primary" id="fl-new">New project</button>
+      <form class="smart" id="smart">
+        <h3>Smart start</h3>
+        <label for="ss-type">I'm writing
+          <select id="ss-type">
+            <option>an essay</option><option>a report</option><option>a discussion post</option>
+            <option>an email</option><option>a blog post</option><option>a cover letter</option>
+          </select>
+        </label>
+        <label for="ss-make">Make
+          <select id="ss-make"><option value="outline">an outline</option><option value="draft">a first draft</option></select>
+        </label>
+        <label for="ss-topic">About</label>
+        <textarea id="ss-topic" rows="3" placeholder="Topic and a few details, e.g. the benefits of rural telehealth in regional Australia"></textarea>
+        <button class="btn" type="submit" id="ss-go">Start writing</button>
+      </form>
+      <h3>My projects</h3>
+      <div id="fl-list" class="fl-list"></div>
+      <p id="fl-store" class="fl-note"></p>
+      <div class="fl-acts">
+        <button class="btn" id="fl-backup">Back up all projects</button>
+        <button class="btn" id="fl-restore">Restore a backup</button>
+        <input type="file" id="fl-file" accept=".json,application/json" hidden>
+      </div>
+      <p id="fl-bmsg" class="fl-note"></p>
+    </aside>
+    <section class="pane fl-doc">
+      <div class="pane-head"><input id="fl-title" aria-label="Project title" placeholder="Untitled project"></div>
+      <textarea id="fl-body" aria-label="Document" spellcheck="true" placeholder="Start writing, or use Smart start on the left…"></textarea>
+      <div class="pane-foot">
+        <span class="count" id="fl-count"></span><span class="spacer"></span>
+        <span id="fl-saved"></span>
+        <button class="btn" id="fl-txt">Save as .txt</button>
+        <button class="btn" id="fl-del">Delete project</button>
+      </div>
+    </section>
+    <aside class="pane fl-ai">
+      <div class="pane-head"><h2>Flow assistant</h2></div>
+      <div class="fl-ai-in">
+        <p class="fl-note">Works on the text you select, or the whole document if nothing is selected.</p>
+        <div class="fl-acts">
+          <button class="btn" data-op="continue">Continue writing</button>
+          <button class="btn" data-op="paraphrase">Paraphrase</button>
+          <button class="btn" data-op="grammar">Fix grammar</button>
+          <button class="btn" data-op="natural">Natural voice</button>
+          <button class="btn" data-op="shorten">Shorten</button>
+          <button class="btn" data-op="expand">Expand</button>
+          <button class="btn" data-op="summarise">Summarise</button>
+          <button class="btn" data-op="feedback">Give feedback</button>
+        </div>
+        <label for="fl-ask" class="fl-note">Or ask for anything</label>
+        <textarea id="fl-ask" rows="2" placeholder="e.g. make the intro more persuasive"></textarea>
+        <button class="btn" data-op="ask">Ask</button>
+        <div id="fl-out" class="fl-out placeholder">The assistant's suggestion will appear here.</div>
+        <div class="fl-acts" id="fl-apply" hidden>
+          <button class="btn primary" id="fl-replace">Replace</button>
+          <button class="btn" id="fl-insert">Insert below</button>
+          <button class="btn" id="fl-copy">Copy</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const inEl = $('#in'), outEl = $('#out'), runBtn = $('#run'), notice = $('#notice');
+
+const EXAMPLES = {
+  text: "Many students find it difficult to manage there time when studying online, because they have to balance work, family and university at the same time. Research shows that setting a regular study schedule and breaking big assignments into smaller tasks can help students stay on track and reduce stress.",
+  paraphrase: "Many students who study online struggle to manage their time, as they must juggle work, family commitments and university all at once. Studies suggest that keeping a consistent study routine and splitting large assignments into smaller steps can help students stay organised and feel less stressed.",
+  cite: "Stella Cottrell, The Study Skills Handbook, 5th edition, 2019, Red Globe Press"
+};
+const RUN_LABEL = {paraphrase:'Paraphrase', grammar:'Check grammar', summarise:'Summarise', cite:'Make citation', original:'Check', natural:'Rewrite', aicheck:'Check style', translate:'Translate', image:'Draw it'};
+const IMG_EXAMPLE = 'A small country town at sunrise with rolling hills, a winding river and a few gum trees';
+const STOCK = ["delve","delves","delving","tapestry","in today's fast-paced","it's important to note","it is important to note","it's worth noting","navigate the complexities","plays a crucial role","plays a pivotal role","a testament to","in the realm of","ever-evolving","embark on","seamless","seamlessly","leverage","robust","pivotal","foster","underscores","showcasing","furthermore","moreover","additionally","in conclusion","in summary","unlock the potential","game-changer","dive into","holistic","multifaceted","—"];
+const IN_LABEL = {cite:'Source details', image:'Describe the picture'};
+
+let tool = 'paraphrase', sample = null, ctrl = null, plainResult = '', useText = '';
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words = s => (s.trim().match(/\S+/g) || []).length;
+const italics = s => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const variety = () => $('#variety').value;
+const notesStyle = () => /notes and bibliography/.test($('#citestyle').value);
+function countIn(){ const n = words(inEl.value); $('#in-count').textContent = n + (n === 1 ? ' word' : ' words') + ' · ' + inEl.value.length + ' characters'; }
+function countOut(t){
+  const n = words(t || ''), el = $('#out-count');
+  el.textContent = t ? n + (n === 1 ? ' word' : ' words') : '';
+  el.style.color = '';
+  if (t && tool === 'paraphrase' && $('#xpost').checked) {
+    const c = [...t].length;
+    el.textContent += ` · ${c}/280 characters` + (c > 280 ? ', too long for X' : '');
+    if (c > 280) el.style.color = 'var(--warn)';
+  }
+}
+function say(msg, err){ notice.hidden = !msg; notice.textContent = msg || ''; notice.classList.toggle('err', !!err); }
+function setResult(html, plain, {tag = '', use = ''} = {}){
+  outEl.classList.remove('placeholder');
+  outEl.innerHTML = html; plainResult = plain; useText = use;
+  $('#use').hidden = !use; $('#out-tag').innerHTML = tag; countOut(plain);
+}
+function placeholder(msg){ outEl.classList.add('placeholder'); outEl.textContent = msg; plainResult = ''; useText = ''; $('#use').hidden = true; $('#out-tag').innerHTML = ''; countOut(''); }
+
+/* word-level diff: marks words in b that are new compared with a */
+function diffHTML(a, b){
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length;
+  if (n * m > 3e6) return esc(b);
+  const dp = new Uint32Array((n + 1) * (m + 1)), W = m + 1;
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i*W+j] = A[i].toLowerCase() === B[j].toLowerCase() ? dp[(i+1)*W+j+1] + 1 : Math.max(dp[(i+1)*W+j], dp[i*W+j+1]);
+  let i = 0, j = 0, html = '', run = '';
+  const flush = () => { if (run) { html += '<mark>' + esc(run) + '</mark>'; run = ''; } };
+  while (j < m) {
+    if (i < n && A[i].toLowerCase() === B[j].toLowerCase()) { flush(); html += esc(B[j]); i++; j++; }
+    else if (i < n && dp[(i+1)*W+j] >= dp[i*W+j+1]) i++;
+    else { if (/^\s+$/.test(B[j]) && !run) html += esc(B[j]); else run += B[j]; j++; }
+  }
+  flush();
+  return html;
+}
+
+/* ---------- prompts ---------- */
+const MODES = {
+  Standard: 'Reword it naturally while keeping the same tone and length.',
+  Academic: 'Make it suitable for a university assignment: precise, objective, third person, no contractions or slang.',
+  Formal: 'Make it formal and professional.',
+  Simple: 'Make it easy to read: short sentences and everyday words.',
+  Shorter: 'Make it noticeably shorter while keeping every key idea.',
+  Longer: 'Expand it with a little more explanation and smoother links between ideas, without adding new facts.',
+  'Middle English': 'Write it in Middle English as spoken and written in England around 1280-1360, like the alliterative romance William of Palerne (the werewolf romance): its spelling and grammar, such as "thou", "ye", "ich", "hit", "nat", "-eth" verb endings, "y-" past participles, words like "wight", "sooth", "anon", "certes", "trowe", "wode" (mad), and a touch of alliteration. Use the letter þ only now and then so it stays readable. Ignore the spelling rule below for this style. After it, on a new line, add a short modern English gloss in brackets, starting "(Modern: ".',
+  Victorian: 'Write it in Victorian English, like a 19th-century novel or letter: elaborate, ornate courtesy, words such as "should not wish to", "particulars", "I daresay", "most obliged".',
+  Aristocratic: 'Write it in aristocratic English: lofty, effortlessly superior, coolly polite and understated, as an old-money English aristocrat would say it.',
+  Gentlemanly: 'Write it in gentlemanly English: warm, courteous and tactful, softening anything harsh into a kind, gracious remark.',
+  Witty: 'Write it in witty English: clever, playful wordplay and gentle irony that makes the point with a smile, the way a sharp after-dinner speaker would.',
+  Sarcastic: 'Write it in sarcastic English: dry, deadpan irony that says the point by seeming to praise or agree. Keep it funny rather than cruel.'
+};
+const STRENGTH = {light:'Change only some words and phrasing; keep the sentence structure mostly the same.', medium:'Change wording and some sentence structure.', heavy:'Restructure sentences substantially while keeping the meaning exact.'};
+
+function prompt(t){
+  const v = variety();
+  const mode = document.querySelector('#mode [aria-pressed="true"]').dataset.v;
+  if (tool === 'paraphrase') return `Paraphrase the text inside <text> tags.
+Style: ${mode}. ${MODES[mode]}
+Amount of change: ${STRENGTH[$('#strength').value]}
+Keep the meaning, facts, numbers, names, technical terms, quotations and in-text citations such as (Smith, 2020) exactly as they are. Use ${v} spelling.${$('#xpost').checked ? '\nThis is a reply on X (Twitter): it MUST be 260 characters or fewer, counting spaces. Keep it punchy; trim rather than run over. No hashtags or emoji unless the original has them.' + (mode === 'Middle English' ? ' Leave out the modern gloss.' : '') : ''}
+Reply with only the rewritten text: no title, no preamble, no notes.
+
+<text>
+${t}
+</text>`;
+  if (tool === 'summarise') return `Summarise the text inside <text> tags.
+Format: ${$('#sumfmt').value}${$('#sumfmt').value === 'key points' || $('#sumfmt').value === 'study notes' ? ' (use "• " at the start of each bullet line; no markdown headings or bold)' : ''}.
+Length: ${$('#sumlen').value}.
+Stick to what the text says; do not add outside information. Use ${v} spelling.
+Reply with only the summary.
+
+<text>
+${t}
+</text>`;
+  if (tool === 'translate') return `Translate the text inside <text> tags into ${$('#lang').value}${$('#lang').value === 'English' ? ' (' + v + ')' : ''}. Detect the source language yourself. Keep the meaning, tone and paragraph breaks. Keep names and in-text citations unchanged.
+Reply with only the translation.
+
+<text>
+${t}
+</text>`;
+  if (tool === 'grammar') return `Proofread the text inside <text> tags for spelling, grammar, punctuation and clarity, using ${v} spelling. Do not rewrite style that is already correct; keep the writer's voice.
+Reply with JSON only, in this shape:
+{"corrected": "the full text with every fix applied",
+ "issues": [{"original": "exact wrong words from the text", "replacement": "the fix", "type": "spelling|grammar|punctuation|clarity", "explanation": "one short sentence a student can learn from"}]}
+If there are no problems, return the text unchanged and an empty issues list.
+
+<text>
+${t}
+</text>`;
+  if (tool === 'image') { const [w, h] = $('#imgshape').value.split(' '); return `Draw this as an SVG image: ${t}
+Style: ${$('#imgstyle').value}.
+Use viewBox="0 0 ${w} ${h}" with width="${w}" height="${h}". Fill the whole canvas with a background. Use shapes, paths and gradients to make it detailed and attractive. Any text must be short, spelt correctly and use font-family="Arial, sans-serif".
+No scripts, no external images or links, no foreignObject.
+Reply with only the SVG code, starting with <svg and ending with </svg>.`; }
+  if (tool === 'natural') { const s = $('#src').value.trim(); return `Rewrite the text inside <text> tags so it reads as if a real person wrote it naturally, in a ${$('#tone').value} tone.${s ? '\nMatch the voice of the writing sample inside <sample> tags: its word choice, sentence length, rhythm and level of formality.' : ''}
+Mix short and longer sentences. Use plain, everyday words. Cut filler, clichés and stock phrases such as "delve", "in today's fast-paced world", "it's important to note", "tapestry", "navigate the complexities", "plays a crucial role", "furthermore" and "moreover". Avoid em dashes and needless lists of three. Use contractions where they sound natural.
+Keep every fact, name, number and citation exactly as given. Use ${v} spelling.
+Reply with only the rewritten text.
+
+<text>
+${t}
+</text>${s ? `
+
+<sample>
+${s}
+</sample>` : ''}`; }
+  if (tool === 'aicheck') return `Assess how much the writing style of the text inside <text> tags shows patterns common in AI-generated writing: stock phrases, uniform sentence length and rhythm, generic statements without specifics, over-hedging, formulaic structure (intro, three points, "in conclusion"), excessive transitions, em dashes. This is a style opinion, not proof of who wrote it.
+Reply with JSON only, in this shape:
+{"score": a number from 0 (reads fully human) to 100 (reads strongly AI-styled),
+ "verdict": "one or two plain sentences",
+ "signals": [{"passage": "exact words from the text", "why": "short reason"}]}
+
+<text>
+${t}
+</text>`;
+  if (tool === 'original') { const src = $('#src').value.trim(); return `Check the student's writing inside <writing> tags for academic integrity problems before they submit it. ${src ? 'Compare it with the source inside <source> tags.' : 'No source was given, so only check for missing citations.'}
+Look for:
+- "copied": wording taken from the source without quotation marks;
+- "close paraphrase": sentences that follow the source's wording or sentence structure too closely, even if cited;
+- "needs citation": sentences that state facts, statistics or someone else's ideas without an in-text citation.
+Text in quotation marks with a citation is fine. Common knowledge does not need a citation. Do not report anything that is fine.
+Reply with JSON only, in this shape:
+{"issues": [{"passage": "exact words from the writing", "type": "copied|close paraphrase|needs citation", "advice": "one short sentence on how to fix it"}],
+ "overall": "one or two plain sentences summing up how the writing looks"}
+
+<writing>
+${t}
+</writing>${src ? `
+
+<source>
+${src}
+</source>` : ''}`; }
+  if (tool === 'cite' && notesStyle()) return `Using ${$('#citestyle').value}, make citations from the source details inside <source> tags: the full footnote (first time the source is cited), the shortened footnote (later citations) and the bibliography entry.
+Use only the details given. Never invent authors, dates, page numbers, DOIs or publishers. If the user gives a page number, use it in the notes; otherwise leave the page out of the notes. If something the style needs is missing, leave it out and list it under "missing".
+Mark italics with *asterisks*. Do not number the notes.
+Reply with JSON only, in this shape:
+{"sourceType": "book|journal article|website|report|other",
+ "reference": "the bibliography entry",
+ "parenthetical": "the full footnote",
+ "narrative": "the shortened footnote",
+ "missing": ["details the user should find and add"]}
+
+<source>
+${t}
+</source>`;
+  if (tool === 'cite') return `Make a reference list entry and in-text citations in ${$('#citestyle').value} from the source details inside <source> tags.
+Use only the details given. Never invent authors, dates, page numbers, DOIs or publishers. If something the style needs is missing, leave it out of the reference and list it under "missing".
+Mark italics with *asterisks*.
+Reply with JSON only, in this shape:
+{"sourceType": "book|journal article|website|report|other",
+ "reference": "the full reference list entry",
+ "parenthetical": "in-text citation in brackets",
+ "narrative": "narrative in-text citation",
+ "missing": ["details the user should find and add"]}
+
+<source>
+${t}
+</source>`;
+}
+
+/* ---------- running ---------- */
+async function run(){
+  const t = inEl.value.trim();
+  if (!t) { say('Type or paste some text first.', true); inEl.focus(); return; }
+  if (!sample) { say('The writing tools only work when this page is opened on claude.ai. Open it there and try again.', true); return; }
+  if (ctrl) { ctrl.abort(); return; }
+  ctrl = new AbortController();
+  runBtn.textContent = 'Stop'; say('');
+  outEl.classList.remove('placeholder'); outEl.textContent = 'Working…'; $('#use').hidden = true; $('#out-tag').innerHTML = '';
+  const current = tool;
+  try {
+    if (current === 'image') {
+      outEl.textContent = 'Drawing… this can take up to a minute.';
+      const r = await sample(prompt(t), {signal: ctrl.signal, modelTier: 'complex', cache: false});
+      showImage(cleanSVG(r.text || ''));
+    } else if (current === 'aicheck') {
+      let v = await sample.json(prompt(t), {signal: ctrl.signal, modelTier: 'default'});
+      if (typeof v === 'string') v = JSON.parse(v);
+      showAI(t, v);
+    } else if (current === 'original') {
+      const src = $('#src').value.trim();
+      const local = src ? matchCopied(t, src) : null;
+      let v = await sample.json(prompt(t), {signal: ctrl.signal, modelTier: 'default'});
+      if (typeof v === 'string') v = JSON.parse(v);
+      showOriginal(t, local, v);
+    } else if (current === 'grammar' || current === 'cite') {
+      let v = await sample.json(prompt(t), {signal: ctrl.signal, modelTier: 'default'});
+      if (typeof v === 'string') v = JSON.parse(v);
+      current === 'grammar' ? showGrammar(t, v) : showCite(v);
+    } else {
+      const r = await sample(prompt(t), {
+        signal: ctrl.signal, modelTier: 'default', cache: false,
+        onText: ({text}) => { outEl.textContent = text; countOut(text); }
+      });
+      const text = (r.text || '').trim();
+      if (current === 'natural') setResult(diffHTML(t, text), text, {tag:'<span class="tag">Changes highlighted</span>', use:text});
+      else if (current === 'paraphrase') setResult(diffHTML(t, text), text, {tag:'<span class="tag">New words highlighted</span>', use:text});
+      else setResult(esc(text), text, {use: current === 'translate' ? text : ''});
+      if (r.truncated) say('The result was cut short because the text is long. Try a smaller section.', true);
+    }
+  } catch (e) {
+    if (ctrl && ctrl.signal.aborted) say('Stopped.');
+    else if (e && e.code === 'rate_limited') say('Too many requests in a short time. Wait a minute, then try again.', true);
+    else if (e && e.code === 'not_granted') say('Redraft needs your permission to ask Claude. Press the button again and allow it.', true);
+    else if (e instanceof SyntaxError) say('The result came back in an unexpected shape. Press the button again.', true);
+    else say('Something went wrong: ' + ((e && e.message) || 'unknown error') + '. Press the button again.', true);
+    if (!plainResult) placeholder('Your result will appear here.');
+  } finally {
+    ctrl = null; runBtn.textContent = RUN_LABEL[tool];
+  }
+}
+
+function showGrammar(t, v){
+  const issues = Array.isArray(v.issues) ? v.issues : [];
+  const corrected = v.corrected || t;
+  const by = {};
+  issues.forEach(i => { const k = (i.type || 'grammar').toLowerCase(); by[k] = (by[k] || 0) + 1; });
+  const chips = issues.length
+    ? `<span class="chip">${issues.length} ${issues.length === 1 ? 'fix' : 'fixes'}</span>` + Object.entries(by).map(([k, n]) => `<span class="chip">${n} ${esc(k)}</span>`).join('')
+    : '<span class="chip ok">No problems found</span>';
+  const list = issues.map(i => `<div class="issue" data-type="${esc((i.type || 'grammar').toLowerCase())}">
+      <div class="fix"><del>${esc(i.original)}</del> → <ins>${esc(i.replacement)}</ins> <span class="tag">${esc(i.type || 'grammar')}</span></div>
+      <p>${esc(i.explanation || '')}</p></div>`).join('');
+  setResult(`<div class="summary">${chips}</div>${diffHTML(t, corrected)}${issues.length ? '<div class="issues">' + list + '</div>' : ''}`,
+    corrected, {tag: issues.length ? '<span class="tag">Fixes highlighted</span>' : '', use: issues.length ? corrected : ''});
+}
+
+function showCite(v){
+  const plain = s => String(s || '').replace(/\*([^*]+)\*/g, '$1');
+  const block = (title, val, key) => val ? `<section><h3>${title}<button class="btn" data-copy="${key}">Copy</button></h3><div class="${key === 'reference' ? 'ref' : ''}">${italics(val)}</div></section>` : '';
+  const missing = (v.missing || []).filter(Boolean);
+  outEl.dataset.ref = plain(v.reference); outEl.dataset.paren = plain(v.parenthetical); outEl.dataset.narr = plain(v.narrative);
+  const notes = notesStyle();
+  setResult(`<div class="cite">
+      ${notes ? block('Footnote (first time)', v.parenthetical, 'paren') : ''}
+      ${notes ? block('Short footnote (after that)', v.narrative, 'narr') : ''}
+      ${block(notes ? 'Bibliography' : 'Reference list', v.reference, 'reference')}
+      ${notes ? '' : block('In-text (in brackets)', v.parenthetical, 'paren')}
+      ${notes ? '' : block('In-text (in a sentence)', v.narrative, 'narr')}
+      ${missing.length ? `<div class="missing">Missing details to check and add: ${esc(missing.join(', '))}.</div>` : ''}
+      <div class="missing" style="color:var(--muted)">Always check a citation against your unit's referencing guide before you submit.</div>
+    </div>`, plain(v.reference), {tag: v.sourceType ? `<span class="tag">${esc(v.sourceType)}</span>` : ''});
+}
+
+/* marks runs of 5+ words in the writing that also appear, in order, in the source */
+function matchCopied(text, source, n = 5){
+  const re = /[\p{L}\p{N}']+/gu, toks = [];
+  let m; while ((m = re.exec(text))) toks.push({w: m[0].toLowerCase(), i: m.index, e: m.index + m[0].length});
+  const sw = (source.toLowerCase().match(re) || []), grams = new Set();
+  for (let k = 0; k + n <= sw.length; k++) grams.add(sw.slice(k, k + n).join(' '));
+  const cov = new Uint8Array(toks.length);
+  for (let k = 0; k + n <= toks.length; k++)
+    if (grams.has(toks.slice(k, k + n).map(x => x.w).join(' '))) cov.fill(1, k, k + n);
+  let html = '', pos = 0, hit = 0;
+  for (let k = 0; k < toks.length; k++) {
+    if (!cov[k]) continue;
+    let j = k; while (j + 1 < toks.length && cov[j + 1]) j++;
+    hit += j - k + 1;
+    html += esc(text.slice(pos, toks[k].i)) + '<mark>' + esc(text.slice(toks[k].i, toks[j].e)) + '</mark>';
+    pos = toks[j].e; k = j;
+  }
+  html += esc(text.slice(pos));
+  return {html, pct: toks.length ? Math.round(hit / toks.length * 100) : 0};
+}
+
+function showOriginal(t, local, v){
+  const issues = Array.isArray(v.issues) ? v.issues : [];
+  const head = local
+    ? `<div class="meter"><b>${local.pct}%</b><div class="bar"><i style="width:${local.pct}%"></i></div><span>matches the source word for word (runs of 5+ words highlighted)</span></div>`
+    : '<div class="summary"><span class="chip">No source pasted: checked for missing citations only</span></div>';
+  const by = {};
+  issues.forEach(i => { const k = (i.type || '').toLowerCase(); by[k] = (by[k] || 0) + 1; });
+  const chips = issues.length
+    ? Object.entries(by).map(([k, n]) => `<span class="chip">${n} ${esc(k)}</span>`).join('')
+    : '<span class="chip ok">No problems found</span>';
+  const list = issues.map(i => `<div class="issue" data-type="${esc((i.type || '').toLowerCase())}"><div><span class="tag">${esc(i.type || 'check')}</span> <q>${esc(i.passage)}</q></div><p>${esc(i.advice || '')}</p></div>`).join('');
+  setResult(`${head}<div class="summary">${chips}</div>${v.overall ? `<p style="margin:0 0 12px;font:14px/1.45 var(--font-ui)">${esc(v.overall)}</p>` : ''}${local ? local.html : esc(t)}${issues.length ? '<div class="issues">' + list + '</div>' : ''}<p style="margin-top:16px;font:13px/1.4 var(--font-ui);color:var(--muted)">This only compares your writing with the source you pasted. It cannot search the internet or other students' work like Turnitin.</p>`,
+    t, {tag: local ? '<span class="tag">Copied phrases highlighted</span>' : ''});
+}
+
+/* keeps only safe drawing markup from the SVG Claude returns */
+function cleanSVG(s){
+  const m = s.match(/<svg[\s\S]*<\/svg>/i);
+  if (!m) throw new Error('No picture came back');
+  const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml');
+  if (doc.querySelector('parsererror')) throw new Error('The picture came back broken');
+  doc.querySelectorAll('script,foreignObject,iframe,image,a').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => {
+    if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !a.value.startsWith('#'))) el.removeAttribute(a.name);
+  }));
+  const root = doc.documentElement;
+  root.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const vb = (root.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+  if (vb.length === 4 && !root.getAttribute('width')) { root.setAttribute('width', vb[2]); root.setAttribute('height', vb[3]); }
+  return new XMLSerializer().serializeToString(root);
+}
+let lastSVG = '';
+function showImage(svg){
+  lastSVG = svg;
+  setResult(`<img class="pic" alt="${esc(inEl.value.trim())}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`, svg, {tag:'<span class="tag">Vector drawing</span>'});
+  $('#save-png').hidden = false;
+  $('#out-count').textContent = 'Copy gives you the SVG code';
+}
+async function savePNG(btn){
+  try {
+    const downloads = window.claude && await claude.use('downloads');
+    if (!downloads) { say('Saving files is not available here. Right-click the picture and choose Copy image instead.', true); return; }
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lastSVG);
+    await img.decode();
+    const scale = 2, c = document.createElement('canvas');
+    c.width = (img.naturalWidth || 800) * scale; c.height = (img.naturalHeight || 600) * scale;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await downloads.save({filename: 'redraft-image.png', data: blob});
+    btn.textContent = 'Saved'; setTimeout(() => btn.textContent = 'Save PNG', 1400);
+  } catch (e) { say('The picture was not saved' + (e && e.message ? ': ' + e.message : '') + '.', true); }
+}
+
+/* local style signals: stock phrases and how much sentence length varies */
+function styleSignals(t){
+  const rx = new RegExp('(' + STOCK.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|') + ')', 'gi');
+  const found = (t.match(rx) || []).length;
+  const html = esc(t).replace(rx, '<mark>$1</mark>');
+  const lens = t.split(/(?<=[.!?])\s+/).map(s => words(s)).filter(n => n > 0);
+  let variety = 'not enough sentences to judge';
+  if (lens.length >= 4) {
+    const mean = lens.reduce((a, b) => a + b, 0) / lens.length;
+    const sd = Math.sqrt(lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length);
+    variety = sd / mean < 0.35 ? 'low (sentences are very even in length)' : 'normal';
+  }
+  return {html, found, variety};
+}
+
+function showAI(t, v){
+  const local = styleSignals(t);
+  const score = Math.max(0, Math.min(100, Math.round(Number(v.score) || 0)));
+  const signals = Array.isArray(v.signals) ? v.signals : [];
+  const list = signals.map(s => `<div class="issue" data-type="clarity"><q>${esc(s.passage)}</q><p>${esc(s.why || '')}</p></div>`).join('');
+  setResult([
+    `<div class="meter"><b>${score}</b><div class="bar"><i style="width:${score}%"></i></div><span>AI-style score out of 100. An opinion on style, not proof.</span></div>`,
+    `<div class="summary"><span class="chip">${local.found} stock ${local.found === 1 ? 'phrase' : 'phrases'}</span><span class="chip">Sentence variety: ${esc(local.variety)}</span></div>`,
+    v.verdict ? `<p style="margin:0 0 12px;font:14px/1.45 var(--font-ui)">${esc(v.verdict)}</p>` : '',
+    local.html,
+    signals.length ? '<div class="issues">' + list + '</div>' : '',
+    '<p style="margin-top:16px;font:13px/1.4 var(--font-ui);color:var(--muted)">No checker, free or paid, can reliably tell whether AI wrote something. Never use this score as evidence against anyone. To make text read more naturally, run Natural voice on it.</p>'
+  ].join(''), t, {tag: local.found ? '<span class="tag">Stock phrases highlighted</span>' : ''});
+}
+
+async function copy(text, btn){
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = old, 1400); }
+  catch { say('Copying was blocked here. Select the text and press Ctrl+C instead.', true); }
+}
+
+/* ---------- switching tools ---------- */
+function setTool(next){
+  if (ctrl) ctrl.abort();
+  tool = next;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === next)));
+  document.querySelectorAll('.opts').forEach(o => o.hidden = o.dataset.for !== next);
+  $('#src-wrap').hidden = next !== 'original' && next !== 'natural';
+  $('#src-label').innerHTML = next === 'natural'
+    ? 'A sample of your own writing <small>optional: paste an email or post you wrote, and the rewrite will copy your style</small>'
+    : 'Source text <small>paste the reading, article or notes you used (optional, but needed to catch copied phrases)</small>';
+  runBtn.textContent = RUN_LABEL[next];
+  $('#in-label').textContent = IN_LABEL[next] || 'Your text';
+  inEl.placeholder = next === 'cite' ? 'Paste what you know about the source: authors, title, year, publisher, journal, volume, pages, URL or DOI…' : 'Type or paste your text here…';
+  const isExample = [EXAMPLES.text, EXAMPLES.cite, IMG_EXAMPLE].includes(inEl.value);
+  if (isExample) inEl.value = next === 'cite' ? EXAMPLES.cite : next === 'image' ? IMG_EXAMPLE : EXAMPLES.text;
+  if (next === 'image') inEl.placeholder = 'Describe what to draw: the subject, setting, colours and mood…';
+  $('#save-png').hidden = true;
+  countIn(); say(''); placeholder('Press “' + RUN_LABEL[next] + '” to see the result here.');
+}
+
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('#mode button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+runBtn.addEventListener('click', run);
+$('#xpost').addEventListener('change', () => { countOut(plainResult); try { localStorage.setItem('redraft-xpost', $('#xpost').checked ? '1' : ''); } catch {} });
+try { $('#xpost').checked = localStorage.getItem('redraft-xpost') === '1'; } catch {}
+inEl.addEventListener('input', countIn);
+inEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); } });
+$('#clear').addEventListener('click', () => { inEl.value = ''; countIn(); inEl.focus(); });
+$('#copy').addEventListener('click', e => copy(plainResult, e.currentTarget));
+$('#save-png').addEventListener('click', e => savePNG(e.currentTarget));
+$('#use').addEventListener('click', () => { inEl.value = useText; countIn(); say('Your text now holds the result. Run another tool on it, or keep editing.'); });
+outEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  copy(outEl.dataset[b.dataset.copy === 'reference' ? 'ref' : b.dataset.copy], b);
+});
+try {
+  const saved = localStorage.getItem('redraft-variety'); if (saved) $('#variety').value = saved;
+  $('#variety').addEventListener('change', () => { try { localStorage.setItem('redraft-variety', variety()); } catch {} });
+} catch {}
+
+/* ================= Flow ================= */
+const fl = {projects: new Map(), current: null, col: null, kind: 'loading', saving: false, again: false, timer: 0, dirty: false};
+const flBody = $('#fl-body'), flTitle = $('#fl-title'), flOut = $('#fl-out');
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const ago = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : new Date(ms).toLocaleDateString('en-AU', {day:'numeric', month:'short'}); };
+
+function showView(v){
+  const flow = v === 'flow';
+  $('#flow').hidden = !flow; $('#desk').hidden = flow; $('#toolnav').hidden = flow;
+  $('#v-flow').setAttribute('aria-pressed', String(flow)); $('#v-tools').setAttribute('aria-pressed', String(!flow));
+  if (flow && location.hash !== '#flow') history.replaceState(null, '', '#flow');
+  if (!flow && location.hash === '#flow') history.replaceState(null, '', location.pathname + location.search);
+}
+$('#v-tools').addEventListener('click', () => showView('tools'));
+$('#v-flow').addEventListener('click', () => showView('flow'));
+window.addEventListener('hashchange', () => showView(location.hash === '#flow' ? 'flow' : 'tools'));
+
+function renderList(){
+  const list = [...fl.projects.entries()].sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+  $('#fl-list').innerHTML = list.length
+    ? list.map(([id, p]) => `<button data-id="${esc(id)}" aria-current="${id === fl.current}"><b>${esc(p.title || 'Untitled project')}</b><small>${words(p.body || '')} words · ${ago(p.updated || Date.now())}</small></button>`).join('')
+    : '<p class="fl-note">No projects yet. Press New project or use Smart start.</p>';
+  $('#fl-del').disabled = !fl.current;
+}
+function openProject(id){
+  if (fl.dirty) flush();
+  fl.current = id;
+  const p = fl.projects.get(id) || {title:'', body:''};
+  flTitle.value = p.title || ''; flBody.value = p.body || '';
+  flCount(); renderList();
+}
+function flCount(){ const n = words(flBody.value); $('#fl-count').textContent = n + (n === 1 ? ' word' : ' words'); }
+function savedLabel(t){ $('#fl-saved').textContent = t; }
+
+function localAll(){ try { return JSON.parse(localStorage.getItem('redraft-projects') || '{}'); } catch { return {}; } }
+function localWrite(){ try { localStorage.setItem('redraft-projects', JSON.stringify(Object.fromEntries(fl.projects))); return true; } catch { return false; } }
+
+function touch(){
+  if (!fl.current) newProject('', '');
+  const p = fl.projects.get(fl.current);
+  p.title = flTitle.value; p.body = flBody.value; p.updated = Date.now();
+  fl.dirty = true; savedLabel('Saving…'); flCount();
+  clearTimeout(fl.timer); fl.timer = setTimeout(flush, 1200);
+}
+async function flush(){
+  clearTimeout(fl.timer);
+  if (fl.saving) { fl.again = true; return; }
+  const id = fl.current, p = id && fl.projects.get(id);
+  if (!p) return;
+  fl.saving = true; fl.dirty = false;
+  try {
+    if (JSON.stringify(p).length > 240000) throw {code: 'too_big'};
+    if (fl.kind === 'db') await fl.col.doc(id).set({title: p.title || '', body: p.body || '', updated: p.updated});
+    else if (!localWrite()) throw {code: 'local'};
+    savedLabel(fl.kind === 'db' ? 'Saved' : 'Saved on this computer');
+  } catch (e) {
+    savedLabel(e.code === 'too_big' ? 'Too long to save: split it into two projects'
+      : e.code === 'quota_exceeded' ? 'Storage full: delete old projects'
+      : 'Not saved yet. Keep this window open and type again.');
+  }
+  fl.saving = false; renderList();
+  if (fl.again) { fl.again = false; flush(); }
+}
+function newProject(title, body){
+  if (fl.dirty) flush();
+  const id = newId();
+  fl.projects.set(id, {title, body, updated: Date.now()});
+  fl.current = id; flTitle.value = title; flBody.value = body; flCount();
+  fl.dirty = true; flush();
+  return id;
+}
+
+async function initFlowStore(){
+  let db = null, uid = null;
+  try {
+    if (window.claude && claude.use) {
+      db = await claude.use('db');
+      const user = await claude.use('user');
+      uid = user ? await user.id() : null;
+    }
+  } catch {}
+  if (db && uid) {
+    fl.kind = 'db'; fl.col = db.collection('data/users/' + uid);
+    $('#fl-store').textContent = 'Loading your projects…';
+    const slow = setTimeout(() => { $('#fl-store').textContent = 'Your projects are taking a while to load. Check your internet connection.'; }, 10000);
+    fl.col.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(slow); $('#fl-store').textContent = 'Saved to your Claude account, private to you.'; }
+      snap.docs.forEach(d => {
+        const data = d.data(); if (!data) return;
+        if (d.id === fl.current && (fl.dirty || fl.saving)) return;
+        fl.projects.set(d.id, {title: data.title || '', body: data.body || '', updated: data.updated || 0});
+        if (d.id === fl.current && document.activeElement !== flBody && document.activeElement !== flTitle) { flTitle.value = data.title || ''; flBody.value = data.body || ''; flCount(); }
+      });
+      snap.docChanges().forEach(c => { if (c.type === 'removed') fl.projects.delete(c.doc.id); });
+      if (!fl.current && fl.projects.size) openProject([...fl.projects.entries()].sort((a, b) => b[1].updated - a[1].updated)[0][0]);
+      renderList();
+    }, () => { clearTimeout(slow); $('#fl-store').textContent = 'Your projects could not be loaded. Close and reopen Redraft.'; });
+  } else {
+    fl.kind = 'local';
+    Object.entries(localAll()).forEach(([id, p]) => fl.projects.set(id, p));
+    $('#fl-store').textContent = 'Saved on this computer only.';
+    if (fl.projects.size) openProject([...fl.projects.entries()].sort((a, b) => b[1].updated - a[1].updated)[0][0]);
+    renderList();
+  }
+}
+
+flBody.addEventListener('input', touch);
+flTitle.addEventListener('input', touch);
+flBody.addEventListener('blur', () => { if (fl.dirty) flush(); });
+$('#fl-list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openProject(b.dataset.id); });
+$('#fl-new').addEventListener('click', () => { newProject('', ''); renderList(); flTitle.focus(); });
+let delArmed = 0;
+$('#fl-del').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  if (!fl.current) return;
+  if (!delArmed) { b.textContent = 'Press again to delete'; delArmed = setTimeout(() => { delArmed = 0; b.textContent = 'Delete project'; }, 3000); return; }
+  clearTimeout(delArmed); delArmed = 0; b.textContent = 'Delete project';
+  const id = fl.current; fl.projects.delete(id); fl.current = null; fl.dirty = false;
+  try { if (fl.kind === 'db') await fl.col.doc(id).delete(); else localWrite(); } catch {}
+  const next = [...fl.projects.entries()].sort((a, b) => b[1].updated - a[1].updated)[0];
+  if (next) openProject(next[0]); else { flTitle.value = ''; flBody.value = ''; flCount(); renderList(); }
+});
+
+/* backup, restore and plain-text save */
+const bmsg = (t, err) => { const el = $('#fl-bmsg'); el.textContent = t; el.style.color = err ? 'var(--warn)' : ''; };
+async function saveFile(filename, text, type){
+  const downloads = window.claude && await claude.use('downloads');
+  if (!downloads) throw new Error('Saving files only works when Redraft is opened on claude.ai');
+  await downloads.save({filename, data: new Blob([text], {type})});
+}
+const safeName = s => (s || 'Untitled project').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'Untitled project';
+$('#fl-backup').addEventListener('click', async () => {
+  if (fl.dirty) await flush();
+  const projects = [...fl.projects.entries()].map(([id, p]) => ({id, title: p.title || '', body: p.body || '', updated: p.updated || 0}));
+  if (!projects.length) { bmsg('There are no projects to back up yet.', true); return; }
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    await saveFile(`redraft-backup-${day}.json`, JSON.stringify({app: 'Redraft', version: 1, exported: new Date().toISOString(), projects}, null, 2), 'application/json');
+    bmsg(`Backed up ${projects.length} ${projects.length === 1 ? 'project' : 'projects'}. Keep the file somewhere safe, like Documents or a USB stick.`);
+  } catch (e) { bmsg('The backup was not saved' + (e && e.message ? ': ' + e.message : '') + '.', true); }
+});
+$('#fl-restore').addEventListener('click', () => $('#fl-file').click());
+$('#fl-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { bmsg('That file is not a Redraft backup.', true); return; }
+  const list = data && data.app === 'Redraft' && Array.isArray(data.projects) ? data.projects : null;
+  if (!list) { bmsg('That file is not a Redraft backup.', true); return; }
+  if (fl.dirty) await flush();
+  let added = 0, skipped = 0;
+  bmsg('Restoring…');
+  for (const p of list) {
+    if (!p || typeof p.body !== 'string') continue;
+    const id = /^[A-Za-z0-9_-]{1,60}$/.test(p.id || '') ? p.id : newId();
+    const have = fl.projects.get(id);
+    if (have && (have.updated || 0) >= (p.updated || 0)) { skipped++; continue; }
+    const proj = {title: String(p.title || ''), body: p.body, updated: Number(p.updated) || Date.now()};
+    try {
+      if (fl.kind === 'db') await fl.col.doc(id).set(proj);
+      fl.projects.set(id, proj); added++;
+    } catch (err) { bmsg('Restoring stopped part-way' + (err && err.code === 'quota_exceeded' ? ': your storage is full' : '') + '.', true); break; }
+  }
+  if (fl.kind !== 'db') localWrite();
+  renderList();
+  if (!fl.current && fl.projects.size) openProject([...fl.projects.entries()].sort((a, b) => b[1].updated - a[1].updated)[0][0]);
+  bmsg(`Restored ${added} ${added === 1 ? 'project' : 'projects'}` + (skipped ? `; ${skipped} already up to date` : '') + '.');
+});
+$('#fl-txt').addEventListener('click', async e => {
+  if (!fl.current) return;
+  const b = e.currentTarget;
+  try {
+    await saveFile(safeName(flTitle.value) + '.txt', (flTitle.value ? flTitle.value + '\n\n' : '') + flBody.value, 'text/plain');
+    b.textContent = 'Saved'; setTimeout(() => b.textContent = 'Save as .txt', 1400);
+  } catch (err) { savedLabel('The file was not saved' + (err && err.message ? ': ' + err.message : '') + '.'); }
+});
+
+/* Smart start */
+$('#smart').addEventListener('submit', async e => {
+  e.preventDefault();
+  const topic = $('#ss-topic').value.trim();
+  if (!topic) { $('#ss-topic').focus(); return; }
+  if (!sample) { flOut.classList.remove('placeholder'); flOut.textContent = 'Smart start only works when Redraft is opened on claude.ai.'; return; }
+  const kind = $('#ss-type').value, make = $('#ss-make').value;
+  const title = topic.length > 60 ? topic.slice(0, 57) + '…' : topic;
+  newProject(title.charAt(0).toUpperCase() + title.slice(1), '');
+  renderList(); flBody.value = 'Writing…'; $('#ss-go').disabled = true; fl.dirty = true;
+  try {
+    const r = await sample(`Help me start ${kind} about: ${topic}
+${make === 'outline'
+  ? 'Write a clear outline: a working title, then each section as a short heading line followed by "- " bullet points of what to cover, with a suggested word count per section where it suits the format.'
+  : 'Write a complete first draft with a title and natural paragraphs. Where a fact or statistic would need a source, put [source needed] instead of inventing one.'}
+Plain text only: no markdown symbols like # or **. Use ${variety()} spelling.`, {modelTier: 'default', cache: false, onText: ({text}) => { flBody.value = text; flCount(); }});
+    flBody.value = (r.text || '').trim(); touch(); flush();
+  } catch (err) {
+    flBody.value = ''; touch();
+    flOut.classList.remove('placeholder');
+    flOut.textContent = err && err.code === 'rate_limited' ? 'Too many requests. Wait a minute and try again.' : 'Smart start did not finish. Try again.';
+  } finally { $('#ss-go').disabled = false; }
+});
+
+/* assistant */
+let flRange = null, flResult = '', flCtrl = null;
+const FL_OPS = {
+  paraphrase: 'Paraphrase this, keeping the meaning, facts and any citations exactly.',
+  grammar: 'Fix spelling, grammar and punctuation only. Keep the wording otherwise unchanged.',
+  natural: 'Rewrite this so it sounds natural and human: varied sentence length, plain words, no clichés or stock phrases, no em dashes. Keep every fact.',
+  shorten: 'Make this noticeably shorter while keeping every key point.',
+  expand: 'Expand this with more explanation and smoother links between ideas. Do not invent facts; write [source needed] where evidence would be required.',
+  summarise: 'Summarise this in a few sentences.',
+  feedback: 'Give short, specific feedback on this writing as a helpful tutor: what works, the three most useful improvements, and anything unclear. Use "- " bullet points.'
+};
+document.querySelectorAll('.fl-ai [data-op]').forEach(b => b.addEventListener('click', () => assist(b.dataset.op)));
+async function assist(op){
+  if (flCtrl) { flCtrl.abort(); return; }
+  if (!sample) { flOut.classList.remove('placeholder'); flOut.textContent = 'The assistant only works when Redraft is opened on claude.ai.'; return; }
+  const body = flBody.value, s = flBody.selectionStart, e = flBody.selectionEnd;
+  const hasSel = e > s;
+  if (!body.trim() && op !== 'ask') { flOut.classList.remove('placeholder'); flOut.textContent = 'Write something in your document first.'; return; }
+  let instr, part;
+  if (op === 'continue') { part = body.slice(Math.max(0, s - 6000), hasSel ? e : s); flRange = {s: hasSel ? e : s, e: hasSel ? e : s, insert: true}; instr = 'Continue this writing with one or two more paragraphs in the same voice and style. Reply with only the new text, not the text you were given.'; }
+  else {
+    part = hasSel ? body.slice(s, e) : body; flRange = hasSel ? {s, e} : {s: 0, e: body.length};
+    if (op === 'ask') { const q = $('#fl-ask').value.trim(); if (!q) { $('#fl-ask').focus(); return; } instr = q + '\nIf this asks a question about the writing, answer it. If it asks for a change, reply with only the changed text.'; }
+    else instr = FL_OPS[op];
+  }
+  const changes = !['summarise', 'feedback'].includes(op);
+  flCtrl = new AbortController();
+  flOut.classList.remove('placeholder'); flOut.textContent = 'Thinking…'; $('#fl-apply').hidden = true;
+  try {
+    const r = await sample(`${instr}
+Use ${variety()} spelling. Plain text only, no markdown headings or bold. No preamble.
+
+<writing>
+${part}
+</writing>`, {signal: flCtrl.signal, modelTier: 'default', cache: false, onText: ({text}) => { flOut.textContent = text; }});
+    flResult = (r.text || '').trim(); flOut.textContent = flResult;
+    $('#fl-apply').hidden = false;
+    $('#fl-replace').hidden = !changes || op === 'continue';
+    $('#fl-insert').textContent = op === 'continue' ? 'Insert at cursor' : 'Insert below';
+  } catch (err) {
+    flOut.textContent = flCtrl.signal.aborted ? 'Stopped.' : err && err.code === 'rate_limited' ? 'Too many requests. Wait a minute and try again.' : 'That did not work. Try again.';
+  } finally { flCtrl = null; }
+}
+$('#fl-replace').addEventListener('click', () => {
+  if (!flRange) return;
+  flBody.value = flBody.value.slice(0, flRange.s) + flResult + flBody.value.slice(flRange.e);
+  flBody.setSelectionRange(flRange.s, flRange.s + flResult.length); flBody.focus(); touch();
+});
+$('#fl-insert').addEventListener('click', () => {
+  if (!flRange) return;
+  const at = flRange.insert ? flRange.s : flRange.e;
+  const before = flBody.value.slice(0, at), sep = flRange.insert ? (before && !/\s$/.test(before) ? ' ' : '') : '\n\n';
+  flBody.value = before + sep + flResult + flBody.value.slice(at);
+  flBody.setSelectionRange(at + sep.length, at + sep.length + flResult.length); flBody.focus(); touch();
+});
+$('#fl-copy').addEventListener('click', e => copy(flResult, e.currentTarget));
+
+/* ---------- start in a working state ---------- */
+inEl.value = EXAMPLES.text; countIn();
+setResult(diffHTML(EXAMPLES.text, EXAMPLES.paraphrase), EXAMPLES.paraphrase, {tag:'<span class="tag">Example</span> <span class="tag">New words highlighted</span>'});
+
+(async () => {
+  try {
+    if (window.claude && claude.use) sample = await claude.use('sample');
+  } catch { sample = null; }
+  if (!sample) say('The writing tools only work when this page is opened on claude.ai.', true);
+})();
+renderList();
+showView(location.hash === '#flow' ? 'flow' : 'tools');
+initFlowStore();
+</script>
+</body>
+</html>
