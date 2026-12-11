@@ -1,4 +1,4 @@
-# Redraft
+﻿# Redraft
 
 **Your own writing desk.** Paraphrase in a dozen styles (including Middle English from the 1300s and Victorian), fix grammar, summarise, make citations, check your writing against your sources, and draft longer pieces in Flow, all in one page.
 
@@ -8,7 +8,7 @@ Redraft is a single HTML file, [`index.html`](index.html), built to run as a [Cl
 
 | Tool | What it does |
 |---|---|
-| **Paraphrase** | Rewords text in a chosen style: Standard, Academic, Formal, Simple, Shorter, Longer, **Middle Ages (1300s)**, Victorian, Aristocratic, Gentlemanly, Witty, Sarcastic. New words are highlighted. An **X post** switch keeps the result under 280 characters. |
+| **Paraphrase** | Rewords text in a chosen style: Standard, Academic, Formal, Simple, Shorter, Longer, **Middle Ages (1300s)**, **Shakespearean**, Victorian, Aristocratic, Gentlemanly, Witty, Sarcastic. New words are highlighted. An **X post** switch keeps the result under 280 characters. |
 | **Grammar** | Fixes spelling, grammar and punctuation, and explains each fix. |
 | **Summarise** | Key points, a paragraph, one sentence or study notes. |
 | **Cite** | Chicago 18th (notes and bibliography or author-date), APA 7th, Harvard and MLA 9th. Never invents missing details; lists them instead. |
