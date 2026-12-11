@@ -1,6 +1,8 @@
-﻿# Redraft
+# Redraft
 
 **Your own writing desk.** Paraphrase in a dozen styles (including Middle English from the 1300s and Victorian), fix grammar, summarise, make citations, check your writing against your sources, and draft longer pieces in Flow, all in one page.
+
+**[⬇ Download Redraft](https://github.com/Sisyphus22/redraft/releases/latest/download/Redraft.html)**
 
 Redraft is a single HTML file, [`index.html`](index.html), built to run as a [Claude](https://claude.ai) artifact. Claude does the writing; the page does the rest.
 
@@ -25,7 +27,7 @@ Spelling follows Australian, British or American English.
 
 The writing tools call Claude through the artifact runtime (`claude.use("sample")`), so they only work when the page runs as a Claude artifact:
 
-1. Download [`index.html`](index.html).
+1. [Download Redraft.html](https://github.com/Sisyphus22/redraft/releases/latest/download/Redraft.html).
 2. In [Claude](https://claude.ai), attach the file and ask Claude to publish it as an artifact for you, keeping its capabilities: `sample`, `db`, `user` and `downloads`.
 3. Open your new artifact and start writing.
 
