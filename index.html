@@ -200,6 +200,7 @@ textarea#in:focus-visible{outline:none}
             <button aria-pressed="false" data-v="Longer">Longer</button>
             <button aria-pressed="false" data-v="Middle English">Middle Ages (1300s)</button>
             <button aria-pressed="false" data-v="Shakespearean">Shakespearean</button>
+            <button aria-pressed="false" data-v="Year 3000">Year 3000</button>
             <button aria-pressed="false" data-v="Victorian">Victorian</button>
             <button aria-pressed="false" data-v="Aristocratic">Aristocratic</button>
             <button aria-pressed="false" data-v="Gentlemanly">Gentlemanly</button>
@@ -444,6 +445,7 @@ const MODES = {
   Longer: 'Expand it with a little more explanation and smoother links between ideas, without adding new facts.',
   'Middle English': 'Write it in Middle English as spoken and written in England around 1280-1360, like the alliterative romance William of Palerne (the werewolf romance): its spelling and grammar, such as "thou", "ye", "ich", "hit", "nat", "-eth" verb endings, "y-" past participles, words like "wight", "sooth", "anon", "certes", "trowe", "wode" (mad), and a touch of alliteration. Use the letter þ only now and then so it stays readable. Ignore the spelling rule below for this style. After it, on a new line, add a short modern English gloss in brackets, starting "(Modern: ".',
   Shakespearean: 'Write it in Early Modern English as in Shakespeare\'s plays (around 1600): "thou", "thee", "thy", "art", "dost", "hath", "-est" and "-eth" verb endings, "prithee", "forsooth", "methinks", "anon", "wherefore", inverted word order, vivid metaphors and the odd playful Shakespearean insult or flourish where it fits. Keep it clear enough for a modern reader to follow. Ignore the spelling rule below for this style.',
+  'Year 3000': 'Write it as a playful guess at how English might sound in the year 3000, a thousand years of drift from today: shortened and blended words, today\'s slang worn smooth into grammar, new words for future tech and life (like "neurochat", "skyrail", "glimfeed"), simplified spelling such as "u", "thru" and "nite", and the odd fossil of old internet speak ("lol" as a polite ending). Keep it fun and still readable. Ignore the spelling rule below for this style. After it, on a new line, add a short modern English gloss in brackets, starting "(Modern: ".',
   Victorian: 'Write it in Victorian English, like a 19th-century novel or letter: elaborate, ornate courtesy, words such as "should not wish to", "particulars", "I daresay", "most obliged".',
   Aristocratic: 'Write it in aristocratic English: lofty, effortlessly superior, coolly polite and understated, as an old-money English aristocrat would say it.',
   Gentlemanly: 'Write it in gentlemanly English: warm, courteous and tactful, softening anything harsh into a kind, gracious remark.',
@@ -458,7 +460,7 @@ function prompt(t){
   if (tool === 'paraphrase') return `Paraphrase the text inside <text> tags.
 Style: ${mode}. ${MODES[mode]}
 Amount of change: ${STRENGTH[$('#strength').value]}
-Keep the meaning, facts, numbers, names, technical terms, quotations and in-text citations such as (Smith, 2020) exactly as they are. Use ${v} spelling.${$('#xpost').checked ? '\nThis is a reply on X (Twitter): it MUST be 260 characters or fewer, counting spaces. Keep it punchy; trim rather than run over. No hashtags or emoji unless the original has them.' + (mode === 'Middle English' ? ' Leave out the modern gloss.' : '') : ''}
+Keep the meaning, facts, numbers, names, technical terms, quotations and in-text citations such as (Smith, 2020) exactly as they are. Use ${v} spelling.${$('#xpost').checked ? '\nThis is a reply on X (Twitter): it MUST be 260 characters or fewer, counting spaces. Keep it punchy; trim rather than run over. No hashtags or emoji unless the original has them.' + (mode === 'Middle English' || mode === 'Year 3000' ? ' Leave out the modern gloss.' : '') : ''}
 Reply with only the rewritten text: no title, no preamble, no notes.
 
 <text>
